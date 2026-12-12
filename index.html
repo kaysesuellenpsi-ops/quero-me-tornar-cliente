@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Quero me tornar cliente</title>
+  <style>
+    :root {
+      --cor-principal: #1f5fbf;
+      --cor-principal-hover: #174994;
+      --cor-texto: #1d2733;
+      --cor-texto-suave: #556270;
+      --cor-cartao: #ffffff;
+      --cor-fundo: #eef1f4;
+      --cor-borda: rgba(29, 39, 51, 0.16);
+      --escurecer-opacidade: 0.3;
+      --cor-erro-bg: #fdecec;
+      --cor-erro-borda: #e58b8b;
+      --cor-erro-texto: #9b1c1c;
+      --cor-sucesso-bg: #eaf7ee;
+      --cor-sucesso-borda: #7ac48e;
+      --cor-sucesso-texto: #166534;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, Helvetica, sans-serif;
+      background-color: var(--cor-fundo);
+      color: var(--cor-texto);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      line-height: 1.45;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background-position: center;
+      background-size: cover;
+      background-repeat: no-repeat;
+      display: none;
+      pointer-events: none;
+    }
+
+    .bg-layer::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, var(--escurecer-opacidade));
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 520px;
+    }
+
+    .cartao {
+      background: var(--cor-cartao);
+      border: 1px solid var(--cor-borda);
+      border-radius: 12px;
+      padding: 28px 24px;
+      box-shadow: 0 10px 28px rgba(17, 24, 39, 0.14);
+    }
+
+    .logo-wrap {
+      text-align: center;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .logo-wrap img {
+      max-height: 68px;
+      max-width: 220px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.5rem;
+      text-align: center;
+      color: var(--cor-texto);
+    }
+
+    .subtitulo {
+      margin: 0 0 22px;
+      text-align: center;
+      font-size: 0.95rem;
+      color: var(--cor-texto);
+      opacity: 0.8;
+    }
+
+    .subtitulo:empty {
+      display: none;
+    }
+
+    .campo {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: bold;
+      margin-bottom: 6px;
+      color: var(--cor-texto);
+    }
+
+    .opcional {
+      font-weight: normal;
+      color: var(--cor-texto);
+      opacity: 0.72;
+      font-size: 0.82rem;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"] {
+      width: 100%;
+      padding: 11px 12px;
+      font-size: 0.96rem;
+      border: 1px solid var(--cor-borda);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.95);
+      color: #1d2733;
+      transition: border-color 0.001s ease, box-shadow 0.001s ease;
+    }
+
+    select {
+      width: 100%;
+      padding: 11px 12px;
+      font-size: 0.96rem;
+      border: 1px solid var(--cor-borda);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.95);
+      color: #1d2733;
+      transition: border-color 0.001s ease, box-shadow 0.001s ease;
+    }
+
+    .campo[hidden] {
+      display: none;
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--cor-principal);
+      box-shadow: 0 0 0 3px rgba(31, 95, 191, 0.18);
+    }
+
+    .btn-enviar {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 1rem;
+      font-weight: bold;
+      color: #ffffff;
+      background-color: var(--cor-principal);
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: filter 0.001s ease, opacity 0.001s ease;
+      margin-top: 6px;
+    }
+
+    .btn-enviar:hover:not(:disabled) {
+      filter: brightness(0.92);
+    }
+
+    .btn-enviar:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .alerta {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      display: none;
+      border: 1px solid transparent;
+    }
+
+    .alerta.erro {
+      display: block;
+      background-color: var(--cor-erro-bg);
+      border-color: var(--cor-erro-borda);
+      color: var(--cor-erro-texto);
+    }
+
+    .alerta.sucesso {
+      display: block;
+      background-color: var(--cor-sucesso-bg);
+      border-color: var(--cor-sucesso-borda);
+      color: var(--cor-sucesso-texto);
+    }
+
+    .rodape {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--cor-texto);
+      opacity: 0.85;
+    }
+
+    .rodape:empty {
+      display: none;
+    }
+    /* ===== Tela de carregamento: gatinho construtor caminhando ===== */
+    .loading-screen {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 24px;
+      background-color: var(--cor-fundo, #eef1f4);
+      color: var(--cor-texto, #1d2733);
+      z-index: 9999;
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.001s ease, visibility 0.001s linear 0.001s;
+    }
+
+    .loading-screen.oculta {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.001s ease, visibility 0.001s linear 0.001s;
+    }
+
+    .gato-svg {
+      width: min(400px, 92vw);
+      height: auto;
+      overflow: visible;
+    }
+
+    .loading-msg {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 700;
+      text-align: center;
+      letter-spacing: 0.2px;
+    }
+
+    .loading-msg .pts i {
+      font-style: normal;
+      animation: ld-pisca 1.2s infinite both;
+    }
+    .loading-msg .pts i:nth-child(2) { animation-delay: 0.2s; }
+    .loading-msg .pts i:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes ld-pisca {
+      0%, 80%, 100% { opacity: 0.15; }
+      30% { opacity: 1; }
+    }
+
+    .gato-corpo   { animation: ld-pulo 0.5s ease-in-out infinite alternate; }
+    .gato-perna-a { transform-origin: 106px 160px; animation: ld-passo-a 0.5s ease-in-out infinite alternate; }
+    .gato-perna-b { transform-origin: 134px 160px; animation: ld-passo-b 0.5s ease-in-out infinite alternate; }
+    .gato-braco-a { transform-origin: 90px 124px;  animation: ld-braco-a 0.5s ease-in-out infinite alternate; }
+    .gato-braco-b { transform-origin: 152px 124px; animation: ld-braco-b 0.5s ease-in-out infinite alternate; }
+    .gato-rabo    { transform-origin: 94px 150px;  animation: ld-rabo 0.5s ease-in-out infinite alternate; }
+    .gato-olhos   { transform-origin: 120px 90px;  animation: ld-pisca-olho 3.2s infinite; }
+    .gato-chao    { animation: ld-chao 0.5s linear infinite; }
+    .gato-carga-f { transform-origin: 152px 124px; animation: ld-carga 0.5s ease-in-out infinite alternate; }
+    .gato-carga-t { transform-origin: 90px 124px;  animation: ld-carga 0.5s ease-in-out infinite alternate; }
+    .gato-caixa   { animation: ld-pulo 0.5s ease-in-out infinite alternate; }
+    .gato-sombra  { transform-origin: 120px 194px; animation: ld-sombra 0.5s ease-in-out infinite alternate; }
+
+    @keyframes ld-pulo      { from { transform: translateY(0); } to { transform: translateY(-4px); } }
+    @keyframes ld-passo-a   { from { transform: rotate(-24deg); } to { transform: rotate(24deg); } }
+    @keyframes ld-passo-b   { from { transform: rotate(24deg); }  to { transform: rotate(-24deg); } }
+    @keyframes ld-braco-a   { from { transform: rotate(14deg); }  to { transform: rotate(-14deg); } }
+    @keyframes ld-braco-b   { from { transform: rotate(-6deg); }  to { transform: rotate(6deg); } }
+    @keyframes ld-rabo      { from { transform: rotate(-8deg); }  to { transform: rotate(10deg); } }
+    @keyframes ld-carga     { from { transform: rotate(-1.5deg); } to { transform: rotate(1.5deg); } }
+    @keyframes ld-chao      { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 30; } }
+    @keyframes ld-sombra    { from { transform: scaleX(1); } to { transform: scaleX(0.9); } }
+    @keyframes ld-pisca-olho { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .gato-corpo, .gato-perna-a, .gato-perna-b, .gato-braco-a, .gato-braco-b,
+      .gato-rabo, .gato-olhos, .gato-chao, .gato-sombra, .gato-caixa,
+      .gato-carga-f, .gato-carga-t { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="loadingScreen" class="loading-screen" role="status" aria-live="polite">
+    <svg class="gato-svg" viewBox="40 0 340 215" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <line class="gato-chao" x1="0" y1="202" x2="420" y2="202" stroke="currentColor" stroke-opacity="0.28" stroke-width="3" stroke-linecap="round" stroke-dasharray="16 14"/>
+      <ellipse cx="120" cy="194" rx="50" ry="5.5" fill="#000" fill-opacity="0.16"/>
+      <ellipse cx="312" cy="194" rx="50" ry="5.5" fill="#000" fill-opacity="0.16"/>
+
+      <!-- caixa "página" -->
+      <g class="gato-caixa" stroke="#1c1c1c" stroke-width="3" stroke-linejoin="round">
+        <rect x="190" y="114" width="64" height="52" rx="3" fill="#c8935a"/>
+        <rect x="190" y="114" width="64" height="11" fill="#b07a45"/>
+        <path d="M214 114 V125 M230 114 V125" stroke-width="2" fill="none"/>
+        <rect x="196" y="130" width="52" height="25" rx="2" fill="#f6f5ec" stroke-width="2.5"/>
+        <text x="222" y="148" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#1c1c1c" stroke="none">página</text>
+      </g>
+
+      <g transform="translate(0 0)">
+      <g class="gato-corpo" stroke="#1c1c1c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+        <g class="gato-rabo" style="animation-delay:0s">
+          <path d="M94 152 C66 154 52 132 60 108" fill="none" stroke="#1c1c1c" stroke-width="16"/>
+          <path d="M94 152 C66 154 52 132 60 108" fill="none" stroke="#f6f5ec" stroke-width="10"/>
+        </g>
+        <g class="gato-perna-a">
+          <rect x="98" y="156" width="16" height="28" rx="7" fill="#f6f5ec"/>
+          <ellipse cx="108" cy="187" rx="12" ry="6.5" fill="#f6f5ec"/>
+        </g>
+        <g class="gato-braco-a">
+          <path d="M90 124 L66 142" fill="none" stroke="#1c1c1c" stroke-width="17"/>
+          <path d="M90 124 L66 142" fill="none" stroke="#a9a0a8" stroke-width="11"/>
+          <circle cx="64" cy="144" r="7.5" fill="#f6f5ec"/>
+        </g>
+        <rect x="86" y="112" width="68" height="54" rx="15" fill="#a9a0a8"/>
+        <path d="M88 138 H152 M88 150 H152" stroke="#f6f5ec" stroke-width="6" fill="none"/>
+        <path d="M108 112 L120 124 L132 112 Z" fill="#f6f5ec" stroke-width="2.5"/>
+        <g class="gato-perna-b">
+          <rect x="126" y="156" width="16" height="28" rx="7" fill="#f6f5ec"/>
+          <ellipse cx="136" cy="187" rx="12" ry="6.5" fill="#f6f5ec"/>
+        </g>
+        <g class="gato-carga-f">
+          <path d="M152 124 L184 134" fill="none" stroke="#1c1c1c" stroke-width="17"/>
+          <path d="M152 124 L184 134" fill="none" stroke="#a9a0a8" stroke-width="11"/>
+          <circle cx="186" cy="136" r="7.5" fill="#f6f5ec"/>
+        </g>
+        <ellipse cx="120" cy="90" rx="47" ry="35" fill="#f6f5ec"/>
+        <path d="M76 92 L61 95 L73 101 L63 108 L77 108" fill="#f6f5ec" stroke-width="2.5"/>
+        <path d="M164 92 L179 95 L167 101 L177 108 L163 108" fill="#f6f5ec" stroke-width="2.5"/>
+        <g class="gato-olhos" stroke="none" style="animation-delay:0.0s">
+          <ellipse cx="104" cy="90" rx="5.5" ry="7.5" fill="#1c1c1c"/>
+          <ellipse cx="136" cy="90" rx="5.5" ry="7.5" fill="#1c1c1c"/>
+          <circle cx="106" cy="87" r="2" fill="#fff"/>
+          <circle cx="138" cy="87" r="2" fill="#fff"/>
+        </g>
+        <path d="M108 101 Q120 117 132 101 Z" fill="#f28ca3" stroke-width="2.5"/>
+        <ellipse cx="120" cy="98" rx="4.5" ry="3.2" fill="#f08aa0" stroke-width="2"/>
+        <path d="M71 74 C71 40 96 24 122 24 C150 24 172 40 172 72 Z" fill="#fbc02d" stroke-width="3.5"/>
+        <path d="M88 56 Q91 42 104 34" fill="none" stroke-width="3.5"/>
+        <rect x="104" y="38" width="36" height="19" rx="2.5" fill="#f6f5ec" stroke-width="2.5" transform="rotate(-3 122 47)"/>
+        <path d="M62 78 Q120 62 182 72 Q181 83 171 85 Q120 75 70 88 Q61 86 62 78 Z" fill="#fbc02d" stroke-width="3.5"/>
+      </g>
+      </g>
+      <g transform="translate(192 0)">
+      <g class="gato-corpo" stroke="#1c1c1c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+        <g class="gato-rabo" style="animation-delay:-0.25s">
+          <path d="M94 152 C66 154 52 132 60 108" fill="none" stroke="#1c1c1c" stroke-width="16"/>
+          <path d="M94 152 C66 154 52 132 60 108" fill="none" stroke="#f6f5ec" stroke-width="10"/>
+        </g>
+        <g class="gato-perna-a">
+          <rect x="98" y="156" width="16" height="28" rx="7" fill="#f6f5ec"/>
+          <ellipse cx="108" cy="187" rx="12" ry="6.5" fill="#f6f5ec"/>
+        </g>
+        <g class="gato-carga-t">
+          <path d="M90 124 L66 142" fill="none" stroke="#1c1c1c" stroke-width="17"/>
+          <path d="M90 124 L66 142" fill="none" stroke="#8fa7b8" stroke-width="11"/>
+          <circle cx="64" cy="144" r="7.5" fill="#f6f5ec"/>
+        </g>
+        <rect x="86" y="112" width="68" height="54" rx="15" fill="#8fa7b8"/>
+        <path d="M88 138 H152 M88 150 H152" stroke="#f6f5ec" stroke-width="6" fill="none"/>
+        <path d="M108 112 L120 124 L132 112 Z" fill="#f6f5ec" stroke-width="2.5"/>
+        <g class="gato-perna-b">
+          <rect x="126" y="156" width="16" height="28" rx="7" fill="#f6f5ec"/>
+          <ellipse cx="136" cy="187" rx="12" ry="6.5" fill="#f6f5ec"/>
+        </g>
+        <g class="gato-braco-b">
+          <path d="M152 124 L184 134" fill="none" stroke="#1c1c1c" stroke-width="17"/>
+          <path d="M152 124 L184 134" fill="none" stroke="#8fa7b8" stroke-width="11"/>
+          <circle cx="186" cy="136" r="7.5" fill="#f6f5ec"/>
+        </g>
+        <ellipse cx="120" cy="90" rx="47" ry="35" fill="#f6f5ec"/>
+        <path d="M76 92 L61 95 L73 101 L63 108 L77 108" fill="#f6f5ec" stroke-width="2.5"/>
+        <path d="M164 92 L179 95 L167 101 L177 108 L163 108" fill="#f6f5ec" stroke-width="2.5"/>
+        <g class="gato-olhos" stroke="none" style="animation-delay:-2.0s">
+          <ellipse cx="104" cy="90" rx="5.5" ry="7.5" fill="#1c1c1c"/>
+          <ellipse cx="136" cy="90" rx="5.5" ry="7.5" fill="#1c1c1c"/>
+          <circle cx="106" cy="87" r="2" fill="#fff"/>
+          <circle cx="138" cy="87" r="2" fill="#fff"/>
+        </g>
+        <path d="M108 101 Q120 117 132 101 Z" fill="#f28ca3" stroke-width="2.5"/>
+        <ellipse cx="120" cy="98" rx="4.5" ry="3.2" fill="#f08aa0" stroke-width="2"/>
+        <path d="M71 74 C71 40 96 24 122 24 C150 24 172 40 172 72 Z" fill="#fbc02d" stroke-width="3.5"/>
+        <path d="M88 56 Q91 42 104 34" fill="none" stroke-width="3.5"/>
+        <rect x="104" y="38" width="36" height="19" rx="2.5" fill="#f6f5ec" stroke-width="2.5" transform="rotate(-3 122 47)"/>
+        <path d="M62 78 Q120 62 182 72 Q181 83 171 85 Q120 75 70 88 Q61 86 62 78 Z" fill="#fbc02d" stroke-width="3.5"/>
+      </g>
+      </g>
+    </svg>
+    <p class="loading-msg">Estamos carregando a página<span class="pts"><i>.</i><i>.</i><i>.</i></span></p>
+  </div>
+
+  <div id="bgLayer" class="bg-layer" aria-hidden="true"></div>
+
+  <main class="container">
+    <section class="cartao">
+      <div id="logoWrap" class="logo-wrap">
+        <img id="logoImg" alt="Logo" />
+      </div>
+
+      <h1 id="tituloPagina">Quero me tornar cliente</h1>
+      <p id="subtituloPagina" class="subtitulo">Preencha seus dados para iniciarmos seu cadastro.</p>
+
+      <form id="formInteresse" novalidate>
+        <!-- As perguntas vêm exclusivamente da aba "Configuracao" da planilha quando houver texto e "pergunta" na coluna A -->
+        <div id="camposForm"></div>
+
+        <button type="submit" id="btnEnviar" class="btn-enviar">Enviar cadastro</button>
+
+        <div id="alerta" class="alerta" role="alert" aria-live="polite"></div>
+      </form>
+    </section>
+
+    <div id="rodape" class="rodape"></div>
+  </main>
+
+  <script>
+    const URL_WEB_APP_GS = 'https://script.google.com/macros/s/AKfycbyxGyW8dyhfqZ0joaSloF8fH4NHkRAPyvM48wv4UZb4fO98uAQMxL_7_MUj_oVMuhT3/exec';
+    const CACHE_CONFIG_KEY = 'area_cliente_cfg_cache_v3';
+
+    const form = document.getElementById('formInteresse');
+    const btnEnviar = document.getElementById('btnEnviar');
+    const alerta = document.getElementById('alerta');
+    const camposEl = document.getElementById('camposForm');
+
+    // Sem perguntas padrão: só renderiza perguntas vindas da planilha com texto e marcação "pergunta" na coluna A
+    let perguntasAtuais = [];
+    let assinaturaPerguntas = '[]';
+    let textoBotao = 'Enviar cadastro';
+    let mensagemSucesso = 'Cadastro enviado com sucesso! Em breve entraremos em contato.';
+
+    function apenasDigitos(v) {
+      return String(v || '').replace(/\D/g, '');
+    }
+
+    function normalizar(t) {
+      return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    }
+
+    function capitalizar(t) {
+      t = String(t || '');
+      return t.charAt(0).toUpperCase() + t.slice(1);
+    }
+
+    function formatarCpfVisual(v) {
+      const d = apenasDigitos(v).slice(0, 11);
+      if (d.length <= 3) return d;
+      if (d.length <= 6) return d.replace(/(\d{3})(\d+)/, '$1.$2');
+      if (d.length <= 9) return d.replace(/(\d{3})(\d{3})(\d+)/, '$1.$2.$3');
+      return d.replace(/(\d{3})(\d{3})(\d{3})(\d{1,2})/, '$1.$2.$3-$4');
+    }
+
+    function formatarTelefoneVisual(v) {
+      const d = apenasDigitos(v).slice(0, 11);
+      if (!d) return '';
+      if (d.length <= 2) return '(' + d;
+      if (d.length <= 6) return d.replace(/(\d{2})(\d+)/, '($1) $2');
+      if (d.length <= 10) return d.replace(/(\d{2})(\d{4})(\d+)/, '($1) $2-$3');
+      return d.replace(/(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
+    }
+
+    function elementoPergunta(p) {
+      return document.getElementById('q_' + p.id);
+    }
+
+    function lerValoresDigitados() {
+      const o = {};
+      perguntasAtuais.forEach(p => {
+        const el = elementoPergunta(p);
+        if (el) o[p.id] = el.value;
+      });
+      return o;
+    }
+
+    function perguntaVisivel(p) {
+      if (!p.dep) return true;
+      const pai = perguntasAtuais.find(x => x.id === p.dep);
+      const elPai = pai && elementoPergunta(pai);
+      return !!elPai && normalizar(elPai.value) === normalizar(p.quando);
+    }
+
+    function atualizarCondicionais() {
+      perguntasAtuais.forEach(p => {
+        if (!p.dep) return;
+        const div = camposEl.querySelector('[data-id="' + p.id + '"]');
+        if (!div) return;
+        const visivel = perguntaVisivel(p);
+        div.hidden = !visivel;
+        if (!visivel) {
+          const el = elementoPergunta(p);
+          if (el) el.value = '';
+        }
+      });
+    }
+
+    function sanitizarPerguntasDaPlanilha(listaBruta) {
+      if (!Array.isArray(listaBruta)) return [];
+      const filtradas = [];
+
+      listaBruta.forEach((p, idx) => {
+        if (!p || typeof p !== 'object') return;
+        const rotulo = String(p.rotulo || '').trim();
+        if (!rotulo) return;
+
+        // Exige identificação explícita de pergunta (ex.: "Pergunta 1", "pergunta_1", etc.)
+        const marcadorColunaA = String(p.colunaA || p.rotuloColunaA || p.marcador || p.id || '').trim();
+        const temMarcadorPergunta =
+          Boolean(p.ehPergunta) ||
+          /^pergunta(\b|[\s_-]*\d*)/i.test(normalizar(marcadorColunaA)) ||
+          Boolean(p.chave);
+
+        if (!temMarcadorPergunta) return;
+
+        const tipo = p.tipo === 'selecao' ? 'selecao' : 'texto';
+        const opcoes = Array.isArray(p.opcoes)
+          ? p.opcoes.map(o => String(o || '').trim()).filter(Boolean)
+          : [];
+
+        if (tipo === 'selecao' && opcoes.length < 2) return;
+
+        filtradas.push({
+          id: String(p.id || p.chave || ('perg_' + (idx + 1))).trim(),
+          chave: String(p.chave || p.id || ('pergunta_' + (idx + 1))).trim(),
+          rotulo: rotulo,
+          tipo: tipo,
+          opcoes: tipo === 'selecao' ? opcoes : [],
+          obrig: Boolean(p.obrig),
+          ph: tipo === 'texto' ? String(p.ph || '').trim() : '',
+          entrada: String(p.entrada || 'texto').trim(),
+          dep: String(p.dep || '').trim(),
+          quando: String(p.quando || '').trim()
+        });
+      });
+
+      return filtradas;
+    }
+
+    // Monta o formulário apenas com as perguntas válidas vindas da planilha
+    function renderizarPerguntas(lista) {
+      const anteriores = lerValoresDigitados();
+      perguntasAtuais = lista;
+      camposEl.innerHTML = '';
+
+      lista.forEach(p => {
+        const div = document.createElement('div');
+        div.className = 'campo';
+        div.dataset.id = p.id;
+
+        const lbl = document.createElement('label');
+        lbl.htmlFor = 'q_' + p.id;
+        lbl.appendChild(document.createTextNode(p.rotulo + (p.obrig ? ' *' : ' ')));
+        if (!p.obrig && !p.dep) {
+          const op = document.createElement('span');
+          op.className = 'opcional';
+          op.textContent = '(opcional)';
+          lbl.appendChild(op);
+        }
+        div.appendChild(lbl);
+
+        let campo;
+        if (p.tipo === 'selecao' && p.opcoes && p.opcoes.length) {
+          campo = document.createElement('select');
+          const vazio = document.createElement('option');
+          vazio.value = '';
+          vazio.textContent = 'Selecione...';
+          campo.appendChild(vazio);
+          p.opcoes.forEach(o => {
+            const opt = document.createElement('option');
+            opt.value = o;
+            opt.textContent = capitalizar(o);
+            campo.appendChild(opt);
+          });
+        } else {
+          campo = document.createElement('input');
+          campo.type = p.entrada === 'email' ? 'email' : (p.entrada === 'tel' ? 'tel' : 'text');
+          if (p.entrada === 'cpf') { campo.inputMode = 'numeric'; campo.maxLength = 14; }
+          else if (p.entrada === 'valor') { campo.inputMode = 'decimal'; campo.maxLength = 14; }
+          else { campo.maxLength = 300; }
+          campo.placeholder = p.ph || '';
+          campo.autocomplete = p.entrada === 'email' ? 'email' : 'off';
+        }
+        campo.id = 'q_' + p.id;
+        campo.name = p.chave;
+        campo.dataset.entrada = p.entrada || 'texto';
+        if (anteriores[p.id] !== undefined && (campo.tagName !== 'SELECT' || p.opcoes.indexOf(anteriores[p.id]) >= 0)) {
+          campo.value = anteriores[p.id];
+        }
+        div.appendChild(campo);
+        camposEl.appendChild(div);
+      });
+
+      atualizarCondicionais();
+    }
+
+    // máscaras (CPF, telefone e valor) e perguntas que dependem de outra resposta
+    camposEl.addEventListener('input', ev => {
+      const el = ev.target;
+      if (!el || el.tagName !== 'INPUT') return;
+      const entrada = el.dataset.entrada;
+      if (entrada === 'cpf') {
+        el.value = formatarCpfVisual(el.value);
+      } else if (entrada === 'tel') {
+        const limpo = apenasDigitos(el.value);
+        if (limpo.length >= 10 && limpo.length <= 11) el.value = formatarTelefoneVisual(limpo);
+      } else if (entrada === 'valor') {
+        el.value = el.value.replace(/[^\d.,]/g, '');
+      }
+    });
+    camposEl.addEventListener('change', atualizarCondicionais);
+
+    renderizarPerguntas([]);
+
+    function mostrarAlerta(tipo, mensagem) {
+      alerta.className = 'alerta ' + tipo;
+      alerta.textContent = mensagem;
+    }
+
+    function limparAlerta() {
+      alerta.className = 'alerta';
+      alerta.textContent = '';
+    }
+
+    function validarEmailSimples(email) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(email || '').trim());
+    }
+
+    function enviarViaAppsScriptRun(payload) {
+      return new Promise((resolve, reject) => {
+        if (typeof google === 'undefined' || !google.script || !google.script.run) {
+          reject(new Error('google.script.run indisponível'));
+          return;
+        }
+        google.script.run
+          .withSuccessHandler(res => resolve(res || {}))
+          .withFailureHandler(err => reject(err || new Error('Falha ao enviar')))
+          .registrarInteresseCliente(payload);
+      });
+    }
+
+    async function enviarViaFetch(payload) {
+      if (!URL_WEB_APP_GS) {
+        throw new Error('Configure a URL_WEB_APP_GS do Web App.');
+      }
+      const resp = await fetch(URL_WEB_APP_GS, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      if (!resp.ok) {
+        throw new Error('Erro de comunicação com o servidor.');
+      }
+      return resp.json();
+    }
+
+    function lerCacheConfig() {
+      try {
+        const raw = localStorage.getItem(CACHE_CONFIG_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function salvarCacheConfig(cfg) {
+      try {
+        if (cfg && typeof cfg === 'object') {
+          const c = Object.assign({}, cfg);
+          ['logoUrl', 'imagemUrl'].forEach(k => {
+            if (String(c[k] || '').indexOf('data:') === 0 && c[k].length > 150000) c[k] = '';
+          });
+          localStorage.setItem(CACHE_CONFIG_KEY, JSON.stringify(c));
+        }
+      } catch (e) {}
+    }
+
+    let logoAplicado = '';
+    let bgAplicado = '';
+
+    function esperar(ms) {
+      return new Promise(r => setTimeout(r, ms));
+    }
+
+    function testarImagem(src) {
+      return new Promise(resolve => {
+        const im = new Image();
+        im.onload = () => resolve(true);
+        im.onerror = () => resolve(false);
+        im.src = src;
+      });
+    }
+
+    function pedirImagemEmbutida(tipo) {
+      return new Promise(resolve => {
+        try {
+          if (typeof google !== 'undefined' && google.script && google.script.run) {
+            google.script.run
+              .withSuccessHandler(r => resolve((r && r.dataUri) || ''))
+              .withFailureHandler(() => resolve(''))
+              .obterImagemPublica(tipo);
+          } else if (URL_WEB_APP_GS) {
+            fetch(URL_WEB_APP_GS, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ acao: 'imagem', tipo: tipo })
+            }).then(r => r.json()).then(r => resolve((r && r.dataUri) || '')).catch(() => resolve(''));
+          } else {
+            resolve('');
+          }
+        } catch (e) {
+          resolve('');
+        }
+      });
+    }
+
+    async function carregarImagemComFallback(src, tipo) {
+      if (!src) return '';
+      if (src.indexOf('data:') === 0) return src;
+      if (await testarImagem(src)) return src;
+      return await pedirImagemEmbutida(tipo);
+    }
+
+    function aplicarConfiguracao(cfg) {
+      if (!cfg || typeof cfg !== 'object') return Promise.resolve();
+      const root = document.documentElement;
+
+      if (/^#[0-9a-fA-F]{6}$/.test(cfg.corPrincipal)) {
+        root.style.setProperty('--cor-principal', cfg.corPrincipal);
+      }
+      if (/^#[0-9a-fA-F]{6}$/.test(cfg.corTexto)) {
+        root.style.setProperty('--cor-texto', cfg.corTexto);
+      }
+      if (/^#[0-9a-fA-F]{6}$/.test(cfg.corCartao)) {
+        root.style.setProperty('--cor-cartao', cfg.corCartao);
+      }
+      if (/^#[0-9a-fA-F]{6}$/.test(cfg.corFundo)) {
+        root.style.setProperty('--cor-fundo', cfg.corFundo);
+      }
+
+      const escNum = Number(cfg.escurecer);
+      if (!isNaN(escNum)) {
+        const clamped = Math.min(80, Math.max(0, escNum));
+        root.style.setProperty('--escurecer-opacidade', String(clamped / 100));
+      }
+
+      const tarefas = [];
+
+      const bgLayer = document.getElementById('bgLayer');
+      if (!cfg.imagemUrl) {
+        bgAplicado = '';
+        bgLayer.style.display = 'none';
+      } else if (bgAplicado !== cfg.imagemUrl) {
+        const alvo = cfg.imagemUrl;
+        bgAplicado = alvo;
+        tarefas.push(carregarImagemComFallback(alvo, 'fundo').then(src => {
+          if (bgAplicado !== alvo || !src) return;
+          bgLayer.style.backgroundImage = 'url("' + src.replace(/"/g, '%22') + '")';
+          bgLayer.style.display = 'block';
+        }));
+      }
+
+      const logoWrap = document.getElementById('logoWrap');
+      const logoImg = document.getElementById('logoImg');
+      if (!cfg.logoUrl) {
+        logoAplicado = '';
+        logoWrap.style.display = 'none';
+      } else if (logoAplicado !== cfg.logoUrl) {
+        const alvo = cfg.logoUrl;
+        logoAplicado = alvo;
+        tarefas.push(carregarImagemComFallback(alvo, 'logo').then(src => {
+          if (logoAplicado !== alvo || !src) return;
+          logoImg.src = src;
+          if (cfg.titulo) logoImg.alt = cfg.titulo;
+          logoWrap.style.display = 'block';
+        }));
+      }
+
+      const tituloCad = cfg.tituloCadastro || 'Quero me tornar cliente';
+      document.title = cfg.titulo ? tituloCad + ' — ' + cfg.titulo : tituloCad;
+      if (cfg.tituloCadastro) {
+        document.getElementById('tituloPagina').textContent = cfg.tituloCadastro;
+      }
+
+      if (typeof cfg.subtituloCadastro === 'string') {
+        document.getElementById('subtituloPagina').textContent = cfg.subtituloCadastro.trim();
+      }
+
+      if (cfg.botaoCadastro) {
+        textoBotao = cfg.botaoCadastro;
+        if (!btnEnviar.disabled) btnEnviar.textContent = textoBotao;
+      }
+
+      if (cfg.mensagemCadastro) {
+        mensagemSucesso = cfg.mensagemCadastro;
+      }
+
+      // Só renderiza as perguntas que vierem válidas da planilha (sem fallback padrão)
+      const perguntasValidas = sanitizarPerguntasDaPlanilha(cfg.perguntas);
+      const assinatura = JSON.stringify(perguntasValidas);
+      if (assinatura !== assinaturaPerguntas) {
+        assinaturaPerguntas = assinatura;
+        renderizarPerguntas(perguntasValidas);
+      }
+
+      if (typeof cfg.rodape === 'string') {
+        document.getElementById('rodape').textContent = cfg.rodape.trim();
+      }
+
+      return Promise.all(tarefas);
+    }
+
+    function buscarConfiguracaoRemota() {
+      return new Promise(resolve => {
+        try {
+          if (typeof google !== 'undefined' && google.script && google.script.run) {
+            google.script.run
+              .withSuccessHandler(cfg => resolve(cfg || null))
+              .withFailureHandler(() => resolve(null))
+              .obterConfigPublica();
+          } else if (URL_WEB_APP_GS) {
+            fetch(URL_WEB_APP_GS, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ acao: 'config' })
+            }).then(r => r.json()).then(cfg => resolve(cfg && !cfg.erro ? cfg : null)).catch(() => resolve(null));
+          } else {
+            resolve(null);
+          }
+        } catch (e) {
+          resolve(null);
+        }
+      });
+    }
+
+    async function sincronizarConfiguracaoDaPlanilha() {
+      const cfg = await buscarConfiguracaoRemota();
+      if (cfg) {
+        salvarCacheConfig(cfg);
+        await aplicarConfiguracao(cfg);
+      }
+    }
+
+    function liberarTela() {
+      const ld = document.getElementById('loadingScreen');
+      if (!ld) return;
+      ld.classList.add('oculta');
+      setTimeout(() => { ld.style.display = 'none'; }, 1);
+    }
+
+    (async function iniciar() {
+      const inicio = Date.now();
+      const cacheInicial = lerCacheConfig();
+      let pronto;
+      if (cacheInicial) {
+        pronto = aplicarConfiguracao(cacheInicial);
+        sincronizarConfiguracaoDaPlanilha();
+      } else {
+        pronto = sincronizarConfiguracaoDaPlanilha();
+      }
+      await Promise.race([pronto, esperar(8000)]);
+      const falta = 1000 - (Date.now() - inicio);
+      if (falta > 0) await esperar(falta);
+      liberarTela();
+    })();
+
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      limparAlerta();
+
+      if (!perguntasAtuais.length) {
+        mostrarAlerta('erro', 'Nenhuma pergunta configurada no momento.');
+        return;
+      }
+
+      const payload = { acao: 'quero_tornar_cliente' };
+      for (const p of perguntasAtuais) {
+        const el = elementoPergunta(p);
+        let v = el && perguntaVisivel(p) ? String(el.value || '').trim() : '';
+
+        if (!v) {
+          if (p.obrig || (p.dep && perguntaVisivel(p))) {
+            mostrarAlerta('erro', 'Por favor, preencha: ' + p.rotulo.replace(/[\s.?!:]+$/, '') + '.');
+            if (el) el.focus();
+            return;
+          }
+        } else if (p.entrada === 'cpf') {
+          v = apenasDigitos(v);
+          if (v.length !== 11) {
+            mostrarAlerta('erro', 'Por favor, informe um CPF válido com 11 dígitos.');
+            if (el) el.focus();
+            return;
+          }
+        } else if (p.entrada === 'email') {
+          v = v.toLowerCase();
+          if (!validarEmailSimples(v)) {
+            mostrarAlerta('erro', 'Por favor, informe um e-mail válido.');
+            if (el) el.focus();
+            return;
+          }
+        }
+        payload[p.chave] = v;
+      }
+
+      btnEnviar.disabled = true;
+      btnEnviar.textContent = 'Enviando...';
+
+      try {
+        let resposta;
+        if (typeof google !== 'undefined' && google.script && google.script.run) {
+          resposta = await enviarViaAppsScriptRun(payload);
+        } else {
+          resposta = await enviarViaFetch(payload);
+        }
+
+        if (resposta && resposta.ok) {
+          mostrarAlerta('sucesso', mensagemSucesso || resposta.mensagem);
+          form.reset();
+          atualizarCondicionais();
+        } else {
+          mostrarAlerta(
+            'erro',
+            (resposta && resposta.erro) || 'Não foi possível enviar o cadastro. Tente novamente.'
+          );
+        }
+      } catch (err) {
+        mostrarAlerta('erro', err.message || 'Erro ao enviar o cadastro. Tente novamente.');
+      } finally {
+        btnEnviar.disabled = false;
+        btnEnviar.textContent = textoBotao;
+      }
+    });
+  </script>
+</body>
+</html>
